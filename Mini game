@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Mini Game 3D Simplifié</title>
+<style>
+body {
+  margin: 0;
+  font-family: sans-serif;
+  text-align: center;
+}
+#gameCanvas {
+  display: block;
+  margin: auto;
+  width: 80vw;
+  height: 60vh;
+  border: 2px solid black;
+  background-color: #eee;
+}
+button {
+  margin: 10px;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<h1>Mini Game 3D Simplifié</h1>
+<button id="playBtn">Jouer</button>
+<button id="colorBtn">Changer couleur</button>
+<button id="colorBtn2">Changer couleur du joueur 2</button>
+<canvas id="gameCanvas"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.155.0/build/three.min.js"></script>
+<script>
+// === INITIALISATION THREE.JS ===
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gameCanvas') });
+renderer.setSize(window.innerWidth*0.8, window.innerHeight*0.6);
+
+// Cube joueur 1
+let cube1 = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ color:0x00ff00 }));
+cube1.position.x = -1;
+scene.add(cube1);
+
+// Cube joueur 2
+let cube2 = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ color:0xff0000 }));
+cube2.position.x = 1;
+scene.add(cube2);
+
+camera.position.z = 5;
+
+// === CONTROLES ===
+let keys = {};
+document.addEventListener('keydown', e => keys[e.key]=true);
+document.addEventListener('keyup', e => keys[e.key]=false);
+
+// Joueur 1: flèches
+// Joueur 2: W/A/S/D
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  // Joueur 1
+  if(keys['ArrowUp']) cube1.position.y += 0.1;
+  if(keys['ArrowDown']) cube1.position.y -= 0.1;
+  if(keys['ArrowLeft']) cube1.position.x -= 0.1;
+  if(keys['ArrowRight']) cube1.position.x += 0.1;
+
+  // Joueur 2
+  if(keys['w'] || keys['W']) cube2.position.y += 0.1;
+  if(keys['s'] || keys['S']) cube2.position.y -= 0.1;
+  if(keys['a'] || keys['A']) cube2.position.x -= 0.1;
+  if(keys['d'] || keys['D']) cube2.position.x += 0.1;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+// === BOUTONS ===
+document.getElementById('colorBtn').addEventListener('click',()=>{
+  let newColor = Math.floor(Math.random()*16777215);
+  cube1.material.color.setHex(newColor);
+});
+document.getElementById('colorBtn2').addEventListener('click',()=>{
+  let newColor = Math.floor(Math.random()*16777215);
+  cube2.material.color.setHex(newColor);
+});
+document.getElementById('playBtn').addEventListener('click',()=>{
+  alert("Le jeu commence !\nJoueur 1: flèches\nJoueur 2: W/A/S/D");
+});
+</script>
+</body>
+</html>
